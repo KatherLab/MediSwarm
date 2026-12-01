@@ -137,6 +137,12 @@ formats in one model, which is exactly what the strict check exists to prevent.
   split with only a logged difference (`dataset_3d_odelia.py` keeps the UIDs that have images), so a
   site with partial coverage trains on fewer breasts without an error. Look at the count check's
   `in annotation.csv but no exam folder` line and accept a non-zero value only knowingly.
+- **A crop folder without its image file stops the site.** A labelled folder that exists but has
+  no `Sub_1.nii.gz` (for example an exam that is still being processed) is not skipped: the node
+  fails with `No such file or directory` when it hashes the data, and with every site mandatory the
+  run aborts once the coordinator notices (after 17 minutes in a test run on 30 Nov 2026). The
+  format check's 20-folder sample can miss such a folder, so the count check's
+  `exam folders without Sub_1.nii.gz` line must be 0.
 
 ## Before the next run on the current crops: are they unchanged?
 

@@ -100,7 +100,7 @@ save it as `odelia_87c5bbee_global.pt` in the folder passed to `docker.sh --scra
 check that `sha256sum` prints the value above. The runs write their own mirrors
 (`/scratch/mediswarm_latest_global_<job name>.pt`) and never overwrite this file.
 
-## Schedule (state of 26 November; the run board is authoritative)
+## Schedule (state of 30 November; the run board is authoritative)
 
 | When | Run | Preset | Training rounds | Expected duration |
 |---|---|---|---|---|
@@ -117,6 +117,7 @@ check that `sha256sum` prints the value above. The runs write their own mirrors
 | open | D3.2, the other three arms (entropy 40 stopped on 13 Nov after a network drop) | `d32_entropy_b40`, `d32_random_b20`, `d32_random_b40` | 5 each | about 12 h per arm |
 | open | T3.3 DP utility | `dp_s24` | 20 | about 15 h |
 | 16 Nov to Wed 2 Dec | BreastDivider crops at every site (done at CAM_1, MHA_1, RSH_1, VHIO_1; checks due from RUMC_1, UKA_1, UMCU_1, USZ_1 by Wed 2 Dec, 12:00 UTC) | | | |
+| 30 Nov | test runs: the Run C job with one round at 4 and at 5 sites *(completed)*; `check` at all 8 sites *(completed)* | `bd` (1 round), `check` | 1 | 1 h 15 min to 2 h 42 min |
 | proposed: Thu 3 Dec (technical meeting of 26 Nov) | Run C, BreastDivider crops (all eight sites; moves if a check is missing) | `bd` | 20 | about 2 days |
 
 Durations come from the October MST run (rounds of 42 to 52 min, 15 h for 20 rounds on seven
@@ -417,7 +418,24 @@ ticks on the run board:
 - the preflight shows no crop-format warning. The preflight only warns ("would abort here"),
   but the same issue stops the site at setup in this job, and with it the whole run;
 - `in annotation.csv but no exam folder` is 0, or accepted knowingly: labelled breasts without a
-  crop are dropped without an error, so a site with partial coverage trains on fewer breasts.
+  crop are dropped without an error, so a site with partial coverage trains on fewer breasts;
+- `exam folders without Sub_1.nii.gz` is 0: a labelled folder without its image file is not
+  skipped, it stops the site when the data are loaded.
+
+**Test runs.** Before Run C the job can be tried with one training round on the sites whose checks
+are in, without waiting for the others:
+
+```bash
+python3 scripts/admin/build_consortium_job.py --name odelia_bdtest_1dac_1r_5site \
+    --base-job challenge_1DivideAndConquer --config unilateral_BD --rounds 1 \
+    --sites CAM_1,MHA_1,RSH_1,UMCU_1,VHIO_1 --env ODELIA_STRICT_DATA_FORMAT=1 \
+    --source image:jefftud/odelia:1.9.3 --out-dir <out-dir>
+```
+
+On 30 Nov 2026 such tests completed at four sites (1 h 20 min) and at five sites including UMCU_1
+(2 h 42 min; with crops per breast instead of per exam, UMCU_1 has about twice as many samples). A six-site try
+stopped at a site with a crop folder without `Sub_1.nii.gz`. The 1-round `check` job on the
+current crops completed at all eight sites the same evening.
 
 See [CROP_FOLDER_SELECTION.md](CROP_FOLDER_SELECTION.md), "Before Run C".
 
