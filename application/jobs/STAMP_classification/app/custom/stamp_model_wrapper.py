@@ -29,7 +29,7 @@ def _get_stamp_env():
         "task": os.environ.get("STAMP_TASK", "classification"),
         "model_name": os.environ.get("STAMP_MODEL_NAME", "vit"),
         "feature_type": os.environ.get("STAMP_FEATURE_TYPE", "tile"),
-        # Feature dimension from H5 files (UNI2 = 1024, UNI = 1024, CTransPath = 768, etc.)
+        # Feature dimension of the H5 files (UNI = 1024, UNI2-h = 1536, CTransPath = 768)
         "dim_input": int(os.environ.get("STAMP_DIM_INPUT", "1024")),
         "num_classes": int(os.environ.get("STAMP_NUM_CLASSES", "3")),
         # Model hyperparameters
