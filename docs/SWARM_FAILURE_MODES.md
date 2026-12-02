@@ -277,6 +277,33 @@ anything fails. The server log simply stops advancing.
 - **Fix:** `live_sync_version` 5 checks `rsync --help` once and passes `--mkpath` only where it exists. Without it the daemon creates the destination's folder first with the `mkdir -p '<dir>'` the upload guard already allows (at most once per folder and cycle). Sites get it with their next kit; an older kit's daemon stays blind on such a host.
 - **Detection:** `rsync --version | head -1` on the site host. A version 5 daemon logs `no --mkpath (rsync before 3.2.3), live_sync creates the upload folders with mkdir -p` when it starts.
 
+## F21 — After a reboot a node runs its old container: per-case stays off and uploads stop
+
+- **Symptom:** a site added `MEDISWARM_DOCKER_OPTIONS="--env ODELIA_RETURN_PER_CASE=1"` to `startup/image.conf`
+  and later rebooted, yet no per-case files come back from it; its heartbeat and logs stopped reaching the
+  monitor at the reboot, while the coordinator shows the client connected again with a new token. Seen at one
+  site in November 2026.
+- **Root cause:** Docker restarts the existing client container after a reboot (`--restart=unless-stopped`),
+  with the environment it was created with; `image.conf` is read only when `docker.sh` creates a container.
+  live_sync is a host process and is not restarted by Docker.
+- **Fix:** between runs, `docker stop` and `docker rm` the client container, then the usual `--start_client`
+  (handbook section 3); a `--start_client` next to a running client only starts the upload again.
+- **Detection:** `docker inspect odelia_swarm_client_<SITE>_<id> | grep RETURN_PER_CASE`; on the coordinator,
+  per-case files missing for the site in `cross_site_val/per_case_predictions/` of a job built with
+  `--per-case site`.
+
+## F22 — A crop folder without its image file stops a node in Run C
+
+- **Symptom:** in a `CONFIG=unilateral_BD` job one site fails at the data hash with
+  `[Errno 2] No such file or directory: '/data/<SITE>/data_unilateral_BD/<UID>/Sub_1.nii.gz'`; with every site
+  mandatory the coordinator aborts the run some minutes later (`only N would remain`). Seen in a 1-round test on
+  30 Nov 2026 (after 17 minutes).
+- **Root cause:** a labelled crop folder exists without `Sub_1.nii.gz` (a crop still being written, or a failed
+  one). Missing folders are skipped quietly, but an existing folder is loaded. The format check samples only 20
+  folders and can miss it.
+- **Fix:** the count check's `exam folders without Sub_1.nii.gz` must be 0 before Run C; move such folders out
+  of `data_unilateral_BD/`. See [CROP_FOLDER_SELECTION.md](CROP_FOLDER_SELECTION.md).
+
 ## Operator diagnostic playbook
 
 **Drive the live server** via the admin startup kit (run `./fl_admin.sh` in the odelia image with `--net=host`, username line first):
