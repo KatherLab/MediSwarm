@@ -124,9 +124,17 @@ formats in one model, which is exactly what the strict check exists to prevent.
 - **The preflight** prints crop-format issues as a warning and continues ("Continuing;
   ODELIA_STRICT_DATA_FORMAT=1 would abort here"). Any such line means the site **stops at setup
   in Run C**, and with all sites mandatory the whole run stops with it. Typical causes: a
-  `processing.log` that does not name `BD_unilateralize` (crops from another tool or an earlier
-  pipeline: make them again with 0.2.2), or a sampled folder without `Sub_1.nii.gz` (a stray folder
+  `processing.log` that does not name `BD_unilateralize`, or a sampled folder without `Sub_1.nii.gz` (a stray folder
   such as `segmentation_cleanup_removals` or unlabelled `Sub_2`-only folders: move it out).
+- **A wrong `processing.log` is not always wrong crops.** At one site in November 2026 the crops had
+  been made with 0.2.2 and copied to the swarm node, but the node's `data_unilateral_BD/` held
+  another log. Putting back the log that `BD_main.py` wrote next to the original crops cleared the
+  warning; the site's run logs (version, command, number of cases) showed the crops were genuine.
+  Ask for those logs before asking a site to make its crops again: on large sites that takes days.
+  Spacing alone does not settle it, because BreastDivider fits its box to each case.
+- **MEVIS' optional `unilateralize.py` is not part of Run C.** It reproduces the 2025 challenge
+  crops, writes `data_unilateral/` and makes no subtraction images. Its output must never be copied
+  to a swarm node's site folder: it would replace the current crops that every other run uses.
 - **The sample is deterministic.** The node checks 20 folder names spread evenly over the sorted
   list, always including the first and the last, so a stray folder that sorts first or last is hit
   on every start.

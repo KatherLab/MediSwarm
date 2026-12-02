@@ -166,12 +166,12 @@ on it, so please fix every warning before the run.
 |---|---|---|
 | `image folder /data/<SITE>/data_unilateral_BD does not exist` | step 2 did not run, or ran on another root | run steps 1 and 2 with your site folder as root |
 | `metadata_unilateral_BD not found, using .../metadata_unilateral` | step 3 skipped | copy the folder (step 3), or accept the fallback |
-| `no processing.log in .../data_unilateral_BD` | the log was deleted, or the crops were copied from elsewhere | rerun step 2 with `--force` |
-| `does not name BD_unilateralize` | not BreastDivider crops (for example from `unilateralize.py`) | delete `data_unilateral_BD/`, rerun step 2 |
+| `no processing.log in .../data_unilateral_BD` | the log was deleted, or the crops were copied from elsewhere | put back the `processing.log` that step 2 wrote next to the original crops; if there is none, rerun step 2 with `--force` |
+| `does not name BD_unilateralize` | the log is not step 2's log (for example crops copied without their log), or the crops are not BreastDivider's (for example from `unilateralize.py`) | first put back the `processing.log` that step 2 wrote next to the original crops; only if there is none, rename `data_unilateral_BD/` and rerun steps 1 and 2 |
 | `this release accepts 0.2.1 or 0.2.2` | another bundle version | rerun steps 1 and 2 with 0.2.2 |
 | `--mode tight` or `--xy_resolution ...` | other cropping settings | rerun step 2 exactly as above |
 | `fixed 0.7 x 0.7 x 3 mm spacing` or `share one spacing` | current crops in the BreastDivider folder | delete `data_unilateral_BD/`, rerun step 2 |
-| `sampled exam folders ... have no Sub_1.nii.gz` | step 2 ran without `--subs 1` | rerun step 2 with `--subs 1` |
+| `sampled exam folders ... have no Sub_1.nii.gz` | a stray folder, a crop still being written, or step 2 ran without `--subs 1` | move folders without `Sub_1.nii.gz` out of `data_unilateral_BD/` (the count check must show 0); if every crop lacks it, rerun step 2 with `--subs 1` |
 | `names BD_unilateralize` or `varies ... like BreastDivider crops` in a run without `CONFIG=unilateral_BD` | BreastDivider crops in `data_unilateral/` | restore your current crops in `data_unilateral/` |
 
 ## For coordinators: settings in the job

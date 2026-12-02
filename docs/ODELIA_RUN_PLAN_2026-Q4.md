@@ -100,7 +100,7 @@ save it as `odelia_87c5bbee_global.pt` in the folder passed to `docker.sh --scra
 check that `sha256sum` prints the value above. The runs write their own mirrors
 (`/scratch/mediswarm_latest_global_<job name>.pt`) and never overwrite this file.
 
-## Schedule (state of 30 November; the run board is authoritative)
+## Schedule (state of 2 December; the run board is authoritative)
 
 | When | Run | Preset | Training rounds | Expected duration |
 |---|---|---|---|---|
@@ -110,15 +110,16 @@ check that `sha256sum` prints the value above. The runs write their own mirrors
 | by 30 Oct | start model at UMCU_1 and MHA_1, per-case on at RUMC_1 | | | |
 | 31 Oct to 1 Nov | Run B, VHIO model *(completed: `d3c0b657`)* | `vhio` | 20 | 13 h 13 min |
 | 4 to 11 Nov | V2 seeds 1 and 2 *(completed: `9c5b94a9` on seven sites, `f0ad1cb2` on eight)* | `v2_s1`, `v2_s2` | 20 each | 26 h 14 min and 27 h 46 min |
-| open | V2 seeds 3 and 4 | `v2_s3`, `v2_s4` | 20 each | about 28 h per seed |
+| dropped (1 Dec) | V2 seeds 3 and 4: not needed, the consortium's experiments paper uses seed 2 | `v2_s3`, `v2_s4` | 20 each | about 28 h per seed |
 | 4 to 22 Nov | D2.5, cohort of MHA_1 by local training *(completed)* | `d25_greek` | | about 1 h |
-| open | D2.5, cohort of RUMC_1 and UMCU_1 (waits for per-case return at RUMC_1) | `d25_dutch` | 5 | about 6 to 7 h |
+| after 11 Dec | D2.5, cohort of RUMC_1 and UMCU_1 (waits for per-case return at RUMC_1) | `d25_dutch` | 5 | about 6 to 7 h |
 | 11 to 12 Nov | D3.2, entropy, 20 cases *(completed: `154524e4`, started at MHA_1)* | `d32_entropy_b20` | 5 | 12 h 16 min |
-| open | D3.2, the other three arms (entropy 40 stopped on 13 Nov after a network drop) | `d32_entropy_b40`, `d32_random_b20`, `d32_random_b40` | 5 each | about 12 h per arm |
-| open | T3.3 DP utility | `dp_s24` | 20 | about 15 h |
-| 16 Nov to Wed 2 Dec | BreastDivider crops at every site (done at CAM_1, MHA_1, RSH_1, VHIO_1; checks due from RUMC_1, UKA_1, UMCU_1, USZ_1 by Wed 2 Dec, 12:00 UTC) | | | |
+| after 11 Dec | D3.2, the other three arms (entropy 40 stopped on 13 Nov after a network drop) | `d32_entropy_b40`, `d32_random_b20`, `d32_random_b40` | 5 each | about 12 h per arm |
+| after 11 Dec | T3.3 DP utility | `dp_s24` | 20 | about 15 h |
+| 16 Nov to Fri 11 Dec | BreastDivider crops at every site (passed a test run at CAM_1, MHA_1, RSH_1, UMCU_1, VHIO_1; checks due from RUMC_1, UKA_1, USZ_1 by Fri 11 Dec, 12:00 UTC) | | | |
 | 30 Nov | test runs: the Run C job with one round at 4 and at 5 sites *(completed)*; `check` at all 8 sites *(completed)* | `bd` (1 round), `check` | 1 | 1 h 15 min to 2 h 42 min |
-| proposed: Thu 3 Dec (technical meeting of 26 Nov) | Run C, BreastDivider crops (all eight sites; moves if a check is missing) | `bd` | 20 | about 2 days |
+| 3 to 11 Dec | no swarm run: every hospital trains its local model for the consortium's experiments paper (site pack outside this repository) | | | |
+| after 11 Dec | Run C, BreastDivider crops (all eight sites; moves if a check is missing) | `bd` | 20 | about 2 days |
 
 Durations come from the October MST run (rounds of 42 to 52 min, 15 h for 20 rounds on seven
 sites), the 2-site test of the VHIO model on dl3 (10 to 40% slower per round than MST), #526
