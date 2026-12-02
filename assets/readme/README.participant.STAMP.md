@@ -150,7 +150,12 @@ Optional HDF5 attributes: `feat_type` (`tile`, `slide`, or `patient`),
 `tile_size`, `unit`.
 
 The feature dimension (`dim`) must match the `STAMP_DIM_INPUT` environment
-variable (default: 1024 for UNI/UNI2; use 768 for CTransPath).
+variable (default 1024, the width of UNI). Other extractors have other widths:
+UNI2-h has 1536, CTransPath 768. All sites of a swarm use the same extractor,
+so set `STAMP_DIM_INPUT` to the value your operator announces and do not change
+it to fit your files. `--preflight_check`, `--local_training` and the swarm job
+read the width of your feature files and stop with `Feature width mismatch` if
+it differs from `STAMP_DIM_INPUT`.
 
 ### Clinical Table Format
 
@@ -243,7 +248,7 @@ export STAMP_PATIENT_LABEL="PATIENT"               # patient ID column name
 # ── Task & Model (the values your operator gives for the run) ──
 export STAMP_TASK="classification"                 # classification, regression, or survival
 export STAMP_MODEL_NAME="vit"                      # vit, mlp, trans_mil, linear
-export STAMP_DIM_INPUT="1024"                      # must match your feature extractor
+export STAMP_DIM_INPUT="1024"                      # 1024 = UNI; the agreed extractor's width
 export STAMP_NUM_CLASSES="2"                       # e.g. 2 for a yes/no target
 export STAMP_EXPECTED_CATEGORIES="no,yes"          # the agreed class order (checked before training)
 

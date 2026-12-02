@@ -74,7 +74,7 @@ All STAMP-specific variables use the `STAMP_` prefix to avoid collision with ODE
 |----------|---------|-------------|
 | `STAMP_MODEL_NAME` | `vit` | Model architecture: `vit`, `mlp`, `trans_mil`, `linear` (`barspoon` needs STAMP ≥ 2.5.0) |
 | `STAMP_FEATURE_TYPE` | *(auto-detect)* | Feature level: `tile`, `slide`, or `patient` |
-| `STAMP_DIM_INPUT` | `1024` | Input feature dimension (UNI/UNI2=1024, CTransPath=768) |
+| `STAMP_DIM_INPUT` | `1024` | Values per tile of the agreed feature extractor (UNI=1024, UNI2-h=1536, CTransPath=768). STAMP builds the model from the width of the files, so every site of a swarm must use the same extractor; training stops before it starts if a feature file has another width |
 | `STAMP_NUM_CLASSES` | `3` | Number of output classes (a binary target such as MSI-High needs `2`) |
 | `STAMP_EXPECTED_CATEGORIES` | *(unset)* | Agreed class order, e.g. `no,yes`. When set, every site checks its inferred order before training and refuses to start on a mismatch (#519) |
 

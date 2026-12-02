@@ -19,7 +19,7 @@ import re
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 import torch
 import torch.multiprocessing as mp
@@ -314,7 +314,121 @@ def load_stamp_data(env: dict) -> Tuple[Dict[str, Any], str]:
             )
         raise ValueError("No patients could be loaded — nothing to train on.\n" + hint)
 
+    check_feature_width(patient_to_data, env["dim_input"])
+
     return patient_to_data, feature_type
+
+
+# ---------------------------------------------------------------------------
+# Feature width check
+# ---------------------------------------------------------------------------
+
+# Values per tile of the extractors sites have used. STAMP builds the model with
+# the width of the first training batch and ignores STAMP_DIM_INPUT, so a site
+# whose features come from another extractor builds a model of another shape.
+# Its preflight check and local training pass; in the swarm it fails only when
+# the first global model arrives ("shape mismatch: expected (512, 1536), got
+# (512, 1024)"), and the strict run ends about 30 minutes later. This check
+# stops such a site at --preflight_check, with the reason in plain words.
+KNOWN_FEATURE_WIDTHS = {
+    768: "CTransPath",
+    1024: "UNI",
+    1536: "UNI2-h (also H-optimus-0, Prov-GigaPath)",
+}
+
+
+def read_feature_file_width(path) -> Tuple[Optional[int], Optional[str]]:
+    """Width of the ``feats`` vectors in one STAMP H5 file, and its ``extractor`` attribute.
+
+    Returns ``(None, None)`` for a file without a ``feats`` dataset.
+    """
+    import h5py
+
+    with h5py.File(path, "r") as h5:
+        if "feats" not in h5:
+            return None, None
+        width = int(h5["feats"].shape[-1])
+        extractor = h5.attrs.get("extractor")
+    if isinstance(extractor, bytes):
+        extractor = extractor.decode(errors="replace")
+    return width, (str(extractor) if extractor is not None else None)
+
+
+def check_feature_width(
+    patient_to_data: Dict[str, Any],
+    expected_width: int,
+    read_width: Optional[Callable[[Any], Tuple[Optional[int], Optional[str]]]] = None,
+) -> Dict[int, int]:
+    """Stop when the feature files do not all have ``expected_width`` values per tile.
+
+    Reads only the shape of each file's ``feats`` dataset (about 0.6 s for 2,300
+    files). Files it cannot read are left to STAMP, which reports them itself.
+
+    Returns:
+        ``{width: number of files}`` for the files it could read; empty if none.
+
+    Raises:
+        ValueError: a file has another width than ``expected_width``.
+    """
+    if read_width is None:
+        try:
+            import h5py  # noqa: F401  (always in the image; not in the unit-test CI)
+        except ImportError:
+            logger.warning("Feature width not checked: h5py is not installed")
+            return {}
+        read_width = read_feature_file_width
+
+    widths: Dict[int, int] = {}
+    examples: Dict[int, str] = {}
+    extractors = set()
+    unreadable = 0
+    for data in patient_to_data.values():
+        for path in getattr(data, "feature_files", None) or ():
+            if not isinstance(path, (str, os.PathLike)):
+                continue  # an open file object: nothing to check by name
+            try:
+                width, extractor = read_width(path)
+            except Exception:  # noqa: BLE001 - STAMP reports unreadable files itself
+                width, extractor = None, None
+            if width is None:
+                unreadable += 1
+                continue
+            widths[width] = widths.get(width, 0) + 1
+            examples.setdefault(width, Path(path).name)
+            if extractor:
+                extractors.add(extractor)
+
+    if not widths:
+        logger.warning(
+            f"Feature width not checked: no file with a 'feats' dataset could be read "
+            f"({unreadable} unreadable)"
+        )
+        return widths
+
+    extractor_note = f" (extractor attribute: {', '.join(sorted(extractors))})" if extractors else ""
+    n_files = sum(widths.values())
+    if set(widths) == {expected_width}:
+        logger.info(
+            f"Feature width: {expected_width} values per tile in all {n_files} "
+            f"feature files{extractor_note}"
+        )
+        return widths
+
+    found = "; ".join(
+        f"{w} values in {n} files (for example {examples[w]})"
+        for w, n in sorted(widths.items())
+    )
+    known = ", ".join(f"{w} = {name}" for w, name in sorted(KNOWN_FEATURE_WIDTHS.items()))
+    raise ValueError(
+        f"Feature width mismatch: STAMP_DIM_INPUT is {expected_width} values per tile, "
+        f"but your feature files have {found}{extractor_note}.\n"
+        "  Every site of a swarm must use the same feature extractor, so every file must\n"
+        "  have the same width. Point STAMP_FEATURE_DIR to features made with the extractor\n"
+        "  your swarm agreed on, or extract them again with it.\n"
+        f"  Widths of common extractors: {known}.\n"
+        "  Changing STAMP_DIM_INPUT does not help: the swarm job sets it for every site,\n"
+        "  so the run would still fail at its first round."
+    )
 
 
 # ---------------------------------------------------------------------------
