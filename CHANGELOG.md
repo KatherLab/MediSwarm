@@ -4,6 +4,15 @@ All notable changes to MediSwarm are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- MS6 white-hat attack scaffolds for CAM and RUMC (`scripts/adversarial/ms6/`, protocol
+  `docs/MS6_WHITE_HAT_PROTOCOL.md`): membership inference over every global and the single-site model
+  (attack A), gradient inversion of a site's own update at 64 x 64 x 64 (attack B), model inversion of
+  the final global (attack C), and the report template. They load globals and MS6 capture files through
+  the repository's model factory (MST_SAMMed2D, 1DivideAndConquer, ...) and data loader, only read the
+  data directory, write under one output directory and refuse to write images or case identifiers.
+
 ### Fixed
 
 - Client `docker.sh --status` warned `more than one live_sync daemon runs for this kit` on hosts
