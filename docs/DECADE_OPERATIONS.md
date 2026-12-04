@@ -304,3 +304,11 @@ with them.
 case-insensitively, so the case does not matter; the order and the number of classes do. A
 third value in the label column (for example `not provided`) widens the classifier and stops
 the run before training; remove those rows.
+
+**"Does my slide table have to be sorted by patient?"** For `--preflight_check` and
+`--local_training`, yes, until the next kit. STAMP (2.4.0, also 2.5.0) groups slides in
+slide-table row order, so a patient whose rows are not next to each other keeps only its last
+block of slides, without a warning. Swarm jobs built from `main` after this fix put each
+patient's slides together before STAMP groups them; the site's job log then says
+`the rows of N patients are not next to each other`, and the `Slide table:` line counts the
+slides used.

@@ -19,7 +19,7 @@ import re
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
 import torch
 import torch.multiprocessing as mp
@@ -187,6 +187,34 @@ def load_stamp_environment():
 # Data loading
 # ---------------------------------------------------------------------------
 
+def group_slides_by_patient(slide_to_patient: Mapping[Any, Any]) -> Tuple[Dict[Any, Any], int]:
+    """Order a slide -> patient mapping so that each patient's slides are next to each other.
+
+    STAMP's ``filter_complete_patient_data_`` (2.4.0, unchanged in 2.5.0) builds
+    patient -> slides with ``itertools.groupby`` over this mapping in its order,
+    which is the slide-table row order. groupby starts a new group whenever the
+    patient changes, and the dict it fills keeps only the last group of each
+    patient, so the slides in a patient's earlier rows are dropped without a
+    warning. Patients keep the order of their first row and slides keep their
+    order within a patient, so a table that is already sorted is unchanged.
+
+    Returns:
+        The reordered mapping and the number of patients whose rows were apart.
+    """
+    first_row: Dict[Any, int] = {}
+    scattered = set()
+    previous = object()
+    for patient in slide_to_patient.values():
+        if patient != previous and patient in first_row:
+            scattered.add(patient)
+        first_row.setdefault(patient, len(first_row))
+        previous = patient
+    if not scattered:
+        return dict(slide_to_patient), 0
+    ordered = sorted(slide_to_patient.items(), key=lambda item: first_row[item[1]])
+    return dict(ordered), len(scattered)
+
+
 def load_stamp_data(env: dict) -> Tuple[Dict[str, Any], str]:
     """Load STAMP patient data from clinical table + H5 feature files.
 
@@ -258,15 +286,27 @@ def load_stamp_data(env: dict) -> Tuple[Dict[str, Any], str]:
             filename_label=filename_label,
         )
 
+        slide_to_patient, scattered = group_slides_by_patient(slide_to_patient)
+        if scattered:
+            logger.warning(
+                f"Slide table: the rows of {scattered} patients are not next to each other. "
+                "They were put together before loading, so no slides are lost. "
+                "Sorting the slide table by patient removes this message."
+            )
+
         patient_to_data = filter_complete_patient_data_(
             patient_to_ground_truth=patient_to_ground_truth,
             slide_to_patient=slide_to_patient,
             drop_patients_with_missing_ground_truth=True,
         )
 
+        slides_used = sum(
+            len(getattr(data, "feature_files", None) or ()) for data in patient_to_data.values()
+        )
         logger.info(
             f"Slide table: {slide_table} "
             f"({len(slide_to_patient)} slides -> {len(patient_to_data)} patients, "
+            f"{slides_used} slides used, "
             f"patient_label={patient_label!r}, filename_label={filename_label!r})"
         )
     else:
