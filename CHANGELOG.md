@@ -13,6 +13,14 @@ All notable changes to MediSwarm are documented in this file.
   the repository's model factory (MST_SAMMed2D, 1DivideAndConquer, ...) and data loader, only read the
   data directory, write under one output directory and refuse to write images or case identifiers.
 
+### Removed
+
+- Consortium-internal material is no longer in the repository: the partner slide decks and their
+  build scripts, an internal status report, the per-site checkpoint and partner evaluation reports
+  with their figures and generators, the manuscript evidence matrix and its build script, the
+  `.claude/` folder, and two outdated VPN guides. The participant guides now link the command-line
+  VPN guide only; `.gitignore` keeps local copies of these files out of commits.
+
 ### Fixed
 
 - Client `docker.sh --status` warned `more than one live_sync daemon runs for this kit` on hosts
