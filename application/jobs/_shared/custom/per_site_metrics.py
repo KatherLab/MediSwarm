@@ -21,7 +21,7 @@ Metrics are recorded with the support counts emitted alongside them by
 ``BaseModel.compute_epoch_metrics`` (``*/support_class{i}`` and ``*/n``). A
 per-class metric must never travel without its support: ranking centres by a
 bare macro AUROC, where one class had two positives, is what produced a wrong
-conclusion about UMCU. See ``docs/EVALUATION_PITFALLS.md`` (E1).
+conclusion about one centre. See ``docs/EVALUATION_PITFALLS.md`` (E1).
 
 Which model a number belongs to (release 1.9.0)
 -----------------------------------------------

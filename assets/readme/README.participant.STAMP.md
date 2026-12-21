@@ -51,11 +51,9 @@ inference (deployment) remain standalone steps that each site runs locally.
        ```bash
        sudo apt-get install openvpn
        ```
-    2. If you have a graphical user interface (GUI), follow this guide to connect
-       to the VPN: [VPN setup guide(GUI).pdf](../VPN%20setup%20guide%28GUI%29.pdf)
-    3. If you have a command line interface (CLI), follow this guide to connect
-       to the VPN: [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md)
-    4. You may want to clone this repository or selectively download VPN-related
+    2. Follow this guide to connect to the VPN:
+       [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md)
+    3. You may want to clone this repository or selectively download VPN-related
        scripts for this purpose.
 
 3. **Share an SSH public key with your swarm operator (for live sync).** While
@@ -367,8 +365,7 @@ To have a baseline for swarm training, train the same model locally:
 
 1. Make sure the node is on your project's network: Tailscale for DECADE (see
    Setup, Option A), or OpenVPN for ODELIA as described in
-   [VPN setup guide(GUI).pdf](../VPN%20setup%20guide%28GUI%29.pdf) (GUI) or
-   [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md) (command line).
+   [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md).
 
 #### Move to a New Kit
 

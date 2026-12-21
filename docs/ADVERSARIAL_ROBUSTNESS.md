@@ -138,8 +138,7 @@ python3 scripts/adversarial/attack_simulation.py --trials 200
 
 Dependency-free and deterministic under `--seed`. Site sizes and class counts are the
 measured values from each site's own trainer; the script asserts they sum to 34,462
-before running, so the figures cannot drift from the per-site record in
-`presentation_data_by_site.html`.
+before running, so the figures cannot drift from the per-site counts they were taken from.
 
 ## Related
 

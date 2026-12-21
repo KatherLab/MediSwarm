@@ -11,7 +11,7 @@ class support is very uneven:
 
 A macro AUROC over three classes therefore averages in a benign one-vs-rest
 figure computed from one or two positive cases. That is not a measurement, and
-ranking by it is exactly what produced the wrong conclusion about UMCU --
+ranking by it is exactly what produced the wrong conclusion about one centre --
 recorded as E1 in ``docs/EVALUATION_PITFALLS.md``. So:
 
 * the **primary endpoint is malignant-vs-rest AUROC**, the clinically decisive

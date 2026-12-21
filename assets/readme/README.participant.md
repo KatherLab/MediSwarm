@@ -16,11 +16,9 @@ This guide is for data scientists and medical research sites participating in a 
        ```bash
        sudo apt-get install openvpn
        ```
-    2. If you have a graphical user interface(GUI), follow this guide to connect to the
-       VPN: [VPN setup guide(GUI).pdf](../VPN%20setup%20guide%28GUI%29.pdf)
-    3. If you have a command line interface(CLI), follow this guide to connect to the
-       VPN: [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md)
-    4. You may want to clone this repository or selectively download VPN-related scripts for this purpose.
+    2. Follow this guide to connect to the VPN:
+       [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md)
+    3. You may want to clone this repository or selectively download VPN-related scripts for this purpose.
 
 ## Prepare Dataset
 
@@ -169,7 +167,7 @@ To have a baseline for swarm training, train the same model in a comparable way 
 
 #### VPN
 
-1. Connect to VPN as described in [VPN setup guide(GUI).pdf](../VPN%20setup%20guide%28GUI%29.pdf) (GUI) or [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md) (command line).
+1. Connect to VPN as described in [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md).
 
 2. **For multi-hour swarm runs, install the VPN as an auto-recovering systemd service (strongly recommended).** A manual/GUI OpenVPN connection that drops and does not reconnect quickly is the most common cause of a long run aborting. Install the tunnel in systemd mode (`mediswarm-vpn.service`, `Restart=always`) plus a health watchdog that re-ups it within ~30 s of a drop:
    ```bash

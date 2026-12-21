@@ -55,10 +55,8 @@ A VPN is necessary so that the swarm nodes can communicate with each other secur
    ```bash
    sudo apt-get install openvpn
    ```
-2. If you have a graphical user interface(GUI), follow this guide to connect to the
-   VPN: [VPN setup guide(GUI).pdf](assets/VPN%20setup%20guide%28GUI%29.pdf)
-3. If you have a command line interface(CLI), follow this guide to connect to the
-   VPN: [VPN setup guide(CLI).md](assets/VPN%20setup%20guide%28CLI%29.md)
+2. Follow this guide to connect to the VPN:
+   [VPN setup guide(CLI).md](../VPN%20setup%20guide%28CLI%29.md)
 
 # Usage for Swarm Participants
 

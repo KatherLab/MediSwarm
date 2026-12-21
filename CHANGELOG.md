@@ -13,6 +13,18 @@ All notable changes to MediSwarm are documented in this file.
   the repository's model factory (MST_SAMMed2D, 1DivideAndConquer, ...) and data loader, only read the
   data directory, write under one output directory and refuse to write images or case identifiers.
 
+### Removed
+
+- Consortium-internal material is no longer in the repository: the partner slide decks and their
+  build scripts, an internal status report, the per-site checkpoint and partner evaluation reports
+  with their figures and generators, the manuscript evidence matrix and its build script, the
+  `.claude/` folder, and two outdated VPN guides. The participant guides now link the command-line
+  VPN guide only; `.gitignore` keeps local copies of these files out of commits.
+- Run records and analysis outputs that had been committed under the otherwise ignored
+  `workspace/` folder, and the report of the May 2026 challenge swarm tests with its figures and
+  generators. Public docs no longer put a site's name next to its results: E1 of
+  `docs/EVALUATION_PITFALLS.md` numbers its centres instead.
+
 ### Fixed
 
 - Client `docker.sh --status` warned `more than one live_sync daemon runs for this kit` on hosts

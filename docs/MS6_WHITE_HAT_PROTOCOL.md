@@ -165,7 +165,7 @@ preprint describe both rounds.
 - **G_19 is `best_FL_global_model.pt`.** Every site has it in
   `<kit>/7a678d9a-5fec-473f-9b23-e43c41322f1f/app_<SITE>/`, TUD in the release folder
   `ODELIA_MODELS/release/2026-10_7site_MST_7a678d9a/` (sha256 `7b6eef8f84bff9f13d8ec93dc60424a877d5c6eb777986bc9da449971ad1d8ba`).
-  The CAM_1 and RUMC_1 job logs say "Got best from client USZ_1 with metric 0.7304 at round 19":
+  The CAM_1 and RUMC_1 job logs say `Got best from client <site> with metric <value> at round 19`:
   the best global is saved when a round's validation of its received global is the best so far,
   and at that moment the persistor holds that round's received global, the one every site
   validated at the start of round 19 (0-based). Consistent with that, the best and the final
