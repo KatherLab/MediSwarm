@@ -17,27 +17,28 @@ produced a wrong conclusion.
 
 ## E1 — Macro AUROC does not rank centres when class support is small
 
-**What happened (Sep 2026).** The per-site table in the validation report ranked UMCU worst
-(macro AUROC 0.602) and RUMC best (0.857), and a recommendation to "investigate UMCU" was written
-on that basis. Both were artefacts.
+**What happened (Sep 2026).** The per-site table in the validation report ranked one centre worst
+(macro AUROC 0.602) and another best (0.857), and a recommendation to "investigate" the worst one
+was written on that basis. Both were artefacts.
 
 Macro AUROC averages one-vs-rest AUROC over all three classes with equal weight. On the ODELIA
 Challenge **test** split the benign class is tiny at several sites, so one third of each site's
-headline number was estimated from a handful of positives:
+headline number was estimated from a handful of positives. The centres are numbered, not named:
+public documents do not put a site's name next to its results.
 
-| Site | n | benign cases | benign AUROC | no-lesion | malignant | macro | macro w/o benign |
+| Centre | n | benign cases | benign AUROC | no-lesion | malignant | macro | macro w/o benign |
 |---|---|---|---|---|---|---|---|
-| UMCU_1 | 41 | 2 | 0.372 | 0.684 | 0.750 | 0.602 | **0.717** |
-| CAM_1 | 64 | 2 | 0.315 | 0.856 | 0.960 | 0.710 | **0.908** |
-| MHA_1 | 26 | 1 | 0.560 | 0.931 | 0.955 | 0.815 | 0.943 |
-| UKA_1 | 26 | 12 | 0.756 | 0.867 | 0.841 | 0.821 | 0.854 |
-| RUMC_1 | 8 | 0 | n/a | 0.857 | 0.857 | 0.857 | 0.857 |
+| 1 | 41 | 2 | 0.372 | 0.684 | 0.750 | 0.602 | **0.717** |
+| 2 | 64 | 2 | 0.315 | 0.856 | 0.960 | 0.710 | **0.908** |
+| 3 | 26 | 1 | 0.560 | 0.931 | 0.955 | 0.815 | 0.943 |
+| 4 | 26 | 12 | 0.756 | 0.867 | 0.841 | 0.821 | 0.854 |
+| 5 | 8 | 0 | n/a | 0.857 | 0.857 | 0.857 | 0.857 |
 
-**The ordering by macro tracks benign support almost exactly** (0, 1, 2, 2, 12). RUMC "led" only
-because it has no benign cases, so two classes were averaged instead of three. CAM was penalised
-just as hard as UMCU and nobody noticed, because CAM's other classes were strong enough to mask it.
+**The ordering by macro tracks benign support almost exactly** (0, 1, 2, 2, 12). Centre 5 "led" only
+because it has no benign cases, so two classes were averaged instead of three. Centre 2 was penalised
+just as hard as centre 1 and nobody noticed, because its other classes were strong enough to mask it.
 
-**It is a split artefact, not a site property.** Benign is 20 of the 204 examinations in UMCU's
+**It is a split artefact, not a site property.** Benign is 20 of the 204 examinations in centre 1's
 challenge slice (~10%); only 2 landed in the 41-case test partition.
 
 **Do instead**
@@ -46,9 +47,9 @@ challenge slice (~10%); only 2 landed in the 41-case test partition.
 - To compare centres, restrict to the well-populated classes and say so.
 - Treat any AUROC with fewer than ~10 positives as descriptive, not comparative.
 
-**Also.** These figures are the **UMCU partition of the challenge test set**, not UMCU's training
-data — 41 of 204 curated examinations, against a training contribution of >10,000. Say which when
-reporting, or "UMCU's results are weak" will be read as a statement about their data.
+**Also.** These figures are **one centre's partition of the challenge test set**, not that centre's
+training data — 41 of 204 curated examinations, against a training contribution of >10,000. Say which
+when reporting, or "the centre's results are weak" will be read as a statement about its data.
 
 ## E2 — A checkpoint loaded with the wrong architecture fails silently
 

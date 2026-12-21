@@ -20,6 +20,10 @@ All notable changes to MediSwarm are documented in this file.
   with their figures and generators, the manuscript evidence matrix and its build script, the
   `.claude/` folder, and two outdated VPN guides. The participant guides now link the command-line
   VPN guide only; `.gitignore` keeps local copies of these files out of commits.
+- Run records and analysis outputs that had been committed under the otherwise ignored
+  `workspace/` folder, and the report of the May 2026 challenge swarm tests with its figures and
+  generators. Public docs no longer put a site's name next to its results: E1 of
+  `docs/EVALUATION_PITFALLS.md` numbers its centres instead.
 
 ### Fixed
 

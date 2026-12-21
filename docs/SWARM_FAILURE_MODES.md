@@ -150,7 +150,7 @@ anything fails. The server log simply stops advancing.
   ```
   Success looks like `Successfully registered client:<SITE> for project ...` / `Connected to server`.
 - **Prevention:** after every kit roll-out, verify the expected site count in `check_status server` rather than assuming; a silently-stale site can persist for weeks.
-- **Observed 2026-07-31:** `RSH_1` had been looping on `ClientConnectorCertificateError` for **three weeks** on a v1.5.0 kit while reporting `(healthy)`; installing the current kit registered it immediately.
+- **Observed 2026-07-31:** one site had been looping on `ClientConnectorCertificateError` for **three weeks** on a v1.5.0 kit while reporting `(healthy)`; installing the current kit registered it immediately.
 
 ## F10 — Empty `cross_val_results.json` from event ordering
 
